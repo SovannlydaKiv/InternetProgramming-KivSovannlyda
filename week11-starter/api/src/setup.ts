@@ -2,6 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { resolve } from 'node:path';
 import { PrismaExceptionFilter } from './common/prisma-exception.filter.js';
@@ -42,6 +43,12 @@ export function configureApp(app: NestExpressApplication) {
     dotfiles: 'deny',
   });
 
-  // TODO D1: API documentation at /docs (and /docs-json) with SwaggerModule and a
-  // DocumentBuilder: title 'Campus Events API', version, and bearer authentication.
+  // API documentation at /docs (and /docs-json)
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Campus Events API')
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('docs', app, document);
 }
